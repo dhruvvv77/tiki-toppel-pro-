@@ -62,13 +62,18 @@ const missionEl = document.getElementById('secret-card');
 const scoreListEl = document.getElementById('scoreboard-list');
 const actionInstr = document.getElementById('action-instruction');
 const btnEndTurn = document.getElementById('end-turn-btn');
-const passModal = document.getElementById('pass-modal');
-const passMsg = document.getElementById('pass-message');
-const btnReady = document.getElementById('ready-btn');
 const endModal = document.getElementById('game-over-modal');
 const btnRestart = document.getElementById('restart-btn');
 const actionLogEl = document.getElementById('action-log');
 const cancelSelBtn = document.getElementById('cancel-selection-btn');
+
+// Turn notification (side panel)
+const turnNotifEl = document.getElementById('turn-notif');
+const turnNotifTitle = document.getElementById('turn-notif-title');
+const turnNotifMsg = document.getElementById('turn-notif-msg');
+const turnNotifSkip = document.getElementById('turn-notif-skip');
+const turnNotifProgress = document.getElementById('turn-notif-progress');
+let turnNotifTimer = null;
 
 // ====================================================
 // ============ HOME SCREEN SYSTEMS ====================
@@ -683,7 +688,7 @@ function initGame(names) {
     updateUIForCurrentPlayer();
     renderScores();
     addLogEntry('system', '🎮 Game started! Good luck!');
-    showPassModal(players[0].name, true);
+    showTurnNotification(players[0].name, true);
 }
 
 // ====================================================
@@ -718,7 +723,7 @@ function renderTotem() {
         rankLabelsEl.appendChild(rankDiv);
 
         // Token element
-        const el = createTokenElement(token);
+        const el = createTokenElement(token, i);
         if (totemStack.length === 1) el.classList.add('totem-solo');
         else if (i === 0) el.classList.add('totem-top');
         else if (i === totemStack.length - 1) el.classList.add('totem-bottom');
@@ -731,12 +736,13 @@ function renderTotem() {
     updateTotemInteractivity();
 }
 
-function createTokenElement(token) {
+function createTokenElement(token, index) {
     const el = document.createElement('div');
     el.className = `tiki-token ${token.class}`;
     el.id = `token-${token.id}`;
     el.dataset.tokenId = token.id;
     el.title = token.name;
+    el.style.setProperty('--idx', index || 0);
     el.innerHTML = `
         <div class="t-brow"><div class="t-brow-l"></div><div class="t-brow-r"></div></div>
         <div class="t-eyes"><div class="t-eye"></div><div class="t-eye"></div></div>
@@ -958,7 +964,10 @@ function performTikiUp(tokenId, count) {
     showToast(`${token.name} moved up ${moved}!`, 'info');
 
     const el = document.getElementById(`token-${token.id}`);
-    if (el) { el.classList.remove('just-moved'); void el.offsetWidth; el.classList.add('just-moved'); }
+    if (el) {
+        el.classList.remove('just-moved'); void el.offsetWidth; el.classList.add('just-moved');
+        spawnSparkles(el, 8);
+    }
 }
 
 // ====================================================
@@ -998,6 +1007,11 @@ function performTikiToast() {
 
     const bottomTiki = totemStack.pop();
     eliminatedTikis.push(bottomTiki);
+
+    // Screen shake + fire burst!
+    triggerScreenShake();
+    const bottomEl = document.getElementById(`token-${bottomTiki.id}`);
+    if (bottomEl) spawnFireBurst(bottomEl, 16);
 
     finishAction(`🔥 ${bottomTiki.emoji} ${bottomTiki.name} has been toasted! Eliminated!`);
     addLogEntry('move', `${players[currentPlayerIndex].name}: 🔥 Toasted ${bottomTiki.emoji} ${bottomTiki.name}`);
@@ -1053,23 +1067,60 @@ btnEndTurn.addEventListener('click', () => {
         return;
     }
 
+    // Blur secrets before switching
+    missionEl.classList.add('blurred');
     updateUIForCurrentPlayer();
     renderScores();
-    showPassModal(players[currentPlayerIndex].name, false);
+    showTurnNotification(players[currentPlayerIndex].name, false);
 });
 
-function showPassModal(name, isFirst) {
-    passMsg.textContent = isFirst
-        ? `Welcome! Pass the device to ${name} to start. 🎮`
-        : `Pass the device to ${name}.`;
-    passModal.classList.remove('hidden');
+// ====================================================
+// Turn Notification — Non-blocking side panel
+// ====================================================
+function showTurnNotification(name, isFirst) {
+    // Clear any existing timer
+    if (turnNotifTimer) { clearTimeout(turnNotifTimer); turnNotifTimer = null; }
+
+    // Blur the secret tokens so peeking is prevented
+    missionEl.classList.add('blurred');
+
+    // Set content
+    turnNotifTitle.textContent = isFirst ? `🎮 Welcome!` : `🔄 Next Turn`;
+    turnNotifMsg.textContent = isFirst
+        ? `Pass the device to ${name}. Don't peek at their tokens!`
+        : `Pass to ${name} — don't look at the screen! 👀`;
+
+    // Reset & show
+    turnNotifEl.classList.remove('hidden', 'dismissing');
+
+    // Restart progress bar animation
+    turnNotifProgress.classList.remove('animating');
+    void turnNotifProgress.offsetWidth;  // force reflow
+    turnNotifProgress.classList.add('animating');
+
+    // Auto-dismiss after 5 seconds
+    turnNotifTimer = setTimeout(() => dismissTurnNotif(), 5000);
 }
 
-btnReady.addEventListener('click', () => {
-    passModal.classList.add('hidden');
-    // Re-render after modal closes so tokens are fresh
-    renderMission(players[currentPlayerIndex]);
-});
+function dismissTurnNotif() {
+    if (turnNotifTimer) { clearTimeout(turnNotifTimer); turnNotifTimer = null; }
+
+    // Slide-out animation
+    turnNotifEl.classList.add('dismissing');
+    setTimeout(() => {
+        turnNotifEl.classList.add('hidden');
+        turnNotifEl.classList.remove('dismissing');
+
+        // Unblur secrets for the current player
+        missionEl.classList.remove('blurred');
+        renderMission(players[currentPlayerIndex]);
+    }, 350);
+}
+
+// Skip button
+if (turnNotifSkip) {
+    turnNotifSkip.addEventListener('click', () => dismissTurnNotif());
+}
 
 btnRestart.addEventListener('click', () => {
     endModal.classList.add('hidden');
@@ -1187,5 +1238,183 @@ function shuffleArray(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+}
+
+// ====================================================
+// GAME EFFECTS — Embers, Eye Blinks, Sparkles, Shake
+// ====================================================
+
+// ---- Floating Embers on bg-canvas (during gameplay) ----
+(function initGameEmbers() {
+    const canvas = document.getElementById('bg-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    let embers = [];
+
+    function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+
+    function createEmbers() {
+        embers = [];
+        const count = Math.floor(W * H / 25000);
+        for (let i = 0; i < count; i++) {
+            embers.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                r: 1 + Math.random() * 2.5,
+                vx: (Math.random() - 0.5) * 0.4,
+                vy: -(0.3 + Math.random() * 0.8),
+                life: Math.random(),
+                maxLife: 0.6 + Math.random() * 0.4,
+                hue: 20 + Math.random() * 30,
+                phase: Math.random() * Math.PI * 2,
+            });
+        }
+    }
+
+    let time = 0;
+    function draw() {
+        time += 0.016;
+        ctx.clearRect(0, 0, W, H);
+
+        embers.forEach(e => {
+            e.x += e.vx + Math.sin(time * 1.5 + e.phase) * 0.3;
+            e.y += e.vy;
+            e.life += 0.003;
+
+            if (e.life > e.maxLife) {
+                e.x = Math.random() * W;
+                e.y = H + 10;
+                e.life = 0;
+            }
+
+            const alpha = Math.sin((e.life / e.maxLife) * Math.PI) * 0.6;
+            const glow = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 4);
+            glow.addColorStop(0, `hsla(${e.hue}, 100%, 60%, ${alpha * 0.3})`);
+            glow.addColorStop(1, `hsla(${e.hue}, 100%, 50%, 0)`);
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r * 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `hsla(${e.hue}, 100%, 70%, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+    }
+
+    resize();
+    createEmbers();
+    draw();
+    window.addEventListener('resize', () => { resize(); createEmbers(); });
+})();
+
+// ---- Random Eye Blinks ----
+(function initEyeBlinks() {
+    function blinkRandomTiki() {
+        const eyes = document.querySelectorAll('#totem-pole .t-eye');
+        if (eyes.length === 0) {
+            scheduleNext();
+            return;
+        }
+        // Pick a random pair (every 2 eyes = 1 tiki)
+        const tikiIndex = Math.floor(Math.random() * (eyes.length / 2));
+        const leftEye = eyes[tikiIndex * 2];
+        const rightEye = eyes[tikiIndex * 2 + 1];
+        if (leftEye) { leftEye.classList.add('blink'); setTimeout(() => leftEye.classList.remove('blink'), 250); }
+        if (rightEye) { rightEye.classList.add('blink'); setTimeout(() => rightEye.classList.remove('blink'), 250); }
+        scheduleNext();
+    }
+    function scheduleNext() {
+        setTimeout(blinkRandomTiki, 2000 + Math.random() * 4000);
+    }
+    scheduleNext();
+})();
+
+// ---- Screen Shake ----
+function triggerScreenShake() {
+    if (!appEl) return;
+    appEl.classList.remove('shake');
+    void appEl.offsetWidth;
+    appEl.classList.add('shake');
+    setTimeout(() => appEl.classList.remove('shake'), 500);
+}
+
+// ---- Sparkle Burst (on tiki up) ----
+function spawnSparkles(targetEl, count) {
+    if (!targetEl) return;
+    const rect = targetEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    for (let i = 0; i < count; i++) {
+        const spark = document.createElement('div');
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const dist = 30 + Math.random() * 50;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist;
+        const size = 3 + Math.random() * 4;
+        const hue = 40 + Math.random() * 30;
+
+        spark.style.cssText = `
+            position: fixed; left: ${cx}px; top: ${cy}px;
+            width: ${size}px; height: ${size}px;
+            background: hsl(${hue}, 100%, 65%);
+            border-radius: 50%; pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 0 6px hsl(${hue}, 100%, 70%);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 1;
+        `;
+        document.body.appendChild(spark);
+
+        requestAnimationFrame(() => {
+            spark.style.transform = `translate(${dx}px, ${dy}px) scale(0)`;
+            spark.style.opacity = '0';
+        });
+        setTimeout(() => spark.remove(), 600);
+    }
+}
+
+// ---- Fire Burst (on tiki toast) ----
+function spawnFireBurst(targetEl, count) {
+    if (!targetEl) return;
+    const rect = targetEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    for (let i = 0; i < count; i++) {
+        const flame = document.createElement('div');
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = 20 + Math.random() * 60;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - 20;
+        const size = 5 + Math.random() * 8;
+        const hue = Math.random() * 40;
+
+        flame.style.cssText = `
+            position: fixed; left: ${cx}px; top: ${cy}px;
+            width: ${size}px; height: ${size * 1.3}px;
+            background: hsl(${hue}, 100%, 55%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            pointer-events: none; z-index: 1000;
+            box-shadow: 0 0 12px hsl(${hue}, 100%, 60%), 0 0 24px rgba(255,100,0,0.3);
+            transition: all 0.7s ease-out;
+            opacity: 1;
+        `;
+        document.body.appendChild(flame);
+
+        requestAnimationFrame(() => {
+            flame.style.transform = `translate(${dx}px, ${dy}px) scale(0) rotate(${Math.random() * 180}deg)`;
+            flame.style.opacity = '0';
+        });
+        setTimeout(() => flame.remove(), 800);
     }
 }

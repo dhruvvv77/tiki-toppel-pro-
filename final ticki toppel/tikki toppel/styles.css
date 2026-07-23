@@ -42,6 +42,10 @@ body {
     font-family: 'Outfit', sans-serif;
     color: var(--text-primary);
     background: var(--bg-1);
+    background-image: url('assets/jungle-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -62,7 +66,10 @@ body {
 .hidden { display: none !important; }
 
 .glass-panel {
-    background: var(--glass-bg);
+    background-color: rgba(8, 18, 6, 0.88);
+    background-image: url('assets/wood-panel.png');
+    background-size: cover;
+    background-blend-mode: soft-light;
     backdrop-filter: blur(16px) saturate(180%);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
     border: 1px solid var(--glass-border);
@@ -609,12 +616,13 @@ aside::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius:
     text-transform: uppercase;
     letter-spacing: 2px;
     font-size: 0.65rem;
-    color: var(--text-secondary);
+    color: var(--primary);
     font-weight: 700;
     display: block;
     margin-bottom: 8px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
 }
-h2 { font-size: 1.5rem; font-weight: 900; margin-bottom: 4px; line-height: 1.1; }
+h2 { font-size: 1.5rem; font-weight: 900; margin-bottom: 4px; line-height: 1.1; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
 h3 { font-size: 1rem; font-weight: 600; }
 
 .gradient-text {
@@ -704,15 +712,15 @@ h3 { font-size: 1rem; font-weight: 600; }
 }
 #scoreboard-list li {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 13px; background: rgba(0, 0, 0, 0.2);
-    border-radius: 10px; border: 1px solid transparent;
+    padding: 9px 13px; background: rgba(0, 0, 0, 0.4);
+    border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);
 }
 #scoreboard-list li.leader {
     border-color: rgba(255, 215, 0, 0.3);
     background: rgba(255, 215, 0, 0.06);
 }
-.score-value { font-size: 1.25rem; font-weight: 900; color: var(--primary); }
-.score-name { font-weight: 600; font-size: 0.9rem; }
+.score-value { font-size: 1.25rem; font-weight: 900; color: var(--primary); text-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+.score-name { font-weight: 600; font-size: 0.9rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
 
 /* =========================================
    Action Log
@@ -749,9 +757,117 @@ h3 { font-size: 1rem; font-weight: 600; }
     align-items: center;
     overflow: hidden;
     gap: 6px;
+    position: relative;
 }
 
-.board-header { width: 100%; text-align: center; flex-shrink: 0; }
+/* Jungle side decorations on the board */
+#board-container::before {
+    content: '';
+    position: absolute;
+    left: -10px; top: 0; bottom: 0;
+    width: 120px;
+    background: url('assets/jungle-side.png') left center / contain no-repeat;
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+}
+#board-container::after {
+    content: '';
+    position: absolute;
+    right: -10px; top: 0; bottom: 0;
+    width: 120px;
+    background: url('assets/jungle-side.png') right center / contain no-repeat;
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+    transform: scaleX(-1);
+}
+
+.board-header {
+    width: 100%; text-align: center; flex-shrink: 0;
+    position: relative; z-index: 1;
+    background: url('assets/tiki-header.png') center / cover no-repeat;
+    background-blend-mode: soft-light;
+    border-radius: var(--radius-md);
+    padding: 12px 20px;
+    margin-bottom: 4px;
+}
+
+/* Jungle creatures roaming around the board */
+.jungle-creatures {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+.creature {
+    position: absolute;
+    font-size: 1.4rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    opacity: 0.7;
+    pointer-events: none;
+}
+.creature-butterfly {
+    top: 8%;
+    left: 10%;
+    animation: butterflyFly 12s ease-in-out infinite;
+}
+@keyframes butterflyFly {
+    0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+    25%  { transform: translate(80px, -30px) rotate(10deg) scale(1.1); }
+    50%  { transform: translate(160px, 10px) rotate(-5deg) scale(0.9); }
+    75%  { transform: translate(60px, 40px) rotate(8deg) scale(1.05); }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+.creature-lizard {
+    bottom: 12%;
+    left: 5%;
+    animation: lizardCrawl 18s ease-in-out infinite;
+}
+@keyframes lizardCrawl {
+    0%, 100% { transform: translate(0, 0) scaleX(1); }
+    30%  { transform: translate(100px, -5px) scaleX(1); }
+    35%  { transform: translate(100px, -5px) scaleX(-1); }
+    70%  { transform: translate(20px, 8px) scaleX(-1); }
+    75%  { transform: translate(20px, 8px) scaleX(1); }
+}
+.creature-bug {
+    top: 30%;
+    right: 8%;
+    animation: bugFloat 6s ease-in-out infinite, bugGlow 2s ease-in-out infinite;
+}
+@keyframes bugFloat {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-20px, -30px); }
+}
+@keyframes bugGlow {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(200,255,100,0.3)); opacity: 0.5; }
+    50%      { filter: drop-shadow(0 0 12px rgba(200,255,100,0.8)); opacity: 0.9; }
+}
+.creature-frog {
+    bottom: 20%;
+    left: 15%;
+    animation: frogHop 8s ease-in-out infinite;
+}
+@keyframes frogHop {
+    0%, 85%, 100% { transform: translate(0, 0) scaleY(1); }
+    88% { transform: translate(0, 2px) scaleY(0.8) scaleX(1.1); }
+    92% { transform: translate(15px, -20px) scaleY(1.1) scaleX(0.95); }
+    96% { transform: translate(15px, 0) scaleY(0.85) scaleX(1.05); }
+}
+.creature-snake {
+    bottom: 8%;
+    right: 5%;
+    font-size: 1.2rem;
+    animation: snakeSlither 20s ease-in-out infinite;
+}
+@keyframes snakeSlither {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-40px, -10px) rotate(-10deg); }
+    50% { transform: translate(-80px, 5px) rotate(5deg); }
+    75% { transform: translate(-30px, -5px) rotate(-3deg); }
+}
 
 #totem-area {
     flex: 1;
@@ -773,7 +889,7 @@ h3 { font-size: 1rem; font-weight: 600; }
 }
 
 .rank-label {
-    height: 60px;
+    height: 82px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -810,167 +926,392 @@ h3 { font-size: 1rem; font-weight: 600; }
     align-items: center;
     gap: 0;
     position: relative;
+    filter: drop-shadow(0 8px 30px rgba(0,0,0,0.5));
+}
+
+/* Totem frame decoration behind the tokens */
+#totem-pole::before {
+    content: '';
+    position: absolute;
+    inset: -30px -25px;
+    background: url('assets/totem-frame.png') center / contain no-repeat;
+    opacity: 0.2;
+    pointer-events: none;
+    z-index: 0;
 }
 
 /* Earthy base platform under the totem */
 #totem-pole::after {
     content: '';
     display: block;
-    width: 110px;
-    height: 14px;
-    background: linear-gradient(to bottom, rgba(139,90,43,0.35), rgba(80,50,20,0.15));
-    border-radius: 0 0 10px 10px;
-    border: 1px solid rgba(139,90,43,0.2);
+    width: 150px;
+    height: 18px;
+    background: linear-gradient(to bottom, rgba(139,90,43,0.5), rgba(80,50,20,0.25));
+    border-radius: 0 0 14px 14px;
+    border: 1px solid rgba(139,90,43,0.3);
     border-top: none;
     margin-top: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* Sparkle canvas for game effects */
+#fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 500;
+    pointer-events: none;
+}
+
+/* Screen shake */
+@keyframes screenShake {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    10%  { transform: translate(-4px, -2px) rotate(-0.5deg); }
+    20%  { transform: translate(4px, 2px) rotate(0.5deg); }
+    30%  { transform: translate(-3px, 3px) rotate(-0.3deg); }
+    40%  { transform: translate(3px, -3px) rotate(0.3deg); }
+    50%  { transform: translate(-2px, 1px) rotate(-0.2deg); }
+    60%  { transform: translate(2px, -1px) rotate(0.2deg); }
+    70%  { transform: translate(-1px, 2px) rotate(-0.1deg); }
+    80%  { transform: translate(1px, -1px) rotate(0.1deg); }
+    90%  { transform: translate(-1px, 0px) rotate(0deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+}
+#app.shake {
+    animation: screenShake 0.5s ease-out;
 }
 
 /* =========================================
-   TIKI TOKENS — Totem Blocks
+   TIKI TOKENS — Premium Carved Totem Blocks
    ========================================= */
 .tiki-token {
-    width: 100px;
-    height: 60px;
+    width: 130px;
+    height: 82px;
     border-radius: 0;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    padding: 5px 8px 4px;
+    gap: 2px;
+    padding: 6px 10px 5px;
     cursor: default;
-    transition: filter var(--transition), transform var(--transition);
+    transition: filter 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     flex-shrink: 0;
     user-select: none;
     position: relative;
-    border-top: 2px solid rgba(255, 255, 255, 0.22);
-    border-left: 1px solid rgba(255,255,255,0.12);
-    border-right: 1px solid rgba(0,0,0,0.2);
-    border-bottom: 2px solid rgba(0, 0, 0, 0.35);
-    box-shadow: inset 0 2px 4px rgba(255,255,255,0.15), inset 0 -3px 6px rgba(0,0,0,0.3);
+    /* Deep carved wood border */
+    border-top: 3px solid rgba(255, 255, 255, 0.28);
+    border-left: 2px solid rgba(255,255,255,0.15);
+    border-right: 2px solid rgba(0,0,0,0.3);
+    border-bottom: 4px solid rgba(0, 0, 0, 0.5);
+    box-shadow:
+        inset 0 3px 6px rgba(255,255,255,0.2),
+        inset 0 -4px 8px rgba(0,0,0,0.35),
+        inset 4px 0 8px rgba(255,255,255,0.05),
+        inset -4px 0 8px rgba(0,0,0,0.15),
+        0 2px 6px rgba(0,0,0,0.3);
     overflow: hidden;
 }
 
 /* Round corners for top/bottom/solo tokens */
-.tiki-token.totem-top    { border-radius: 12px 12px 0 0; border-top: 2px solid rgba(255,255,255,0.3); }
-.tiki-token.totem-bottom { border-radius: 0 0 12px 12px; border-bottom: 3px solid rgba(0,0,0,0.5); }
-.tiki-token.totem-solo   { border-radius: 12px; }
+.tiki-token.totem-top    { border-radius: 16px 16px 0 0; border-top: 3px solid rgba(255,255,255,0.35); }
+.tiki-token.totem-bottom { border-radius: 0 0 16px 16px; border-bottom: 5px solid rgba(0,0,0,0.55); }
+.tiki-token.totem-solo   { border-radius: 16px; }
 
-/* Shine effect */
+/* Wood grain texture overlay */
 .tiki-token::before {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 40%;
-    background: linear-gradient(to bottom, rgba(255,255,255,0.18), transparent);
+    inset: 0;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            rgba(0,0,0,0.03) 1px,
+            transparent 2px,
+            transparent 8px
+        ),
+        repeating-linear-gradient(
+            95deg,
+            transparent 0px,
+            rgba(255,255,255,0.02) 1px,
+            transparent 2px,
+            transparent 12px
+        ),
+        linear-gradient(to bottom, rgba(255,255,255,0.22) 0%, transparent 35%, transparent 70%, rgba(0,0,0,0.15) 100%);
     pointer-events: none;
+    z-index: 1;
 }
 
-/* Tiki Face Parts */
+/* Carved groove lines on sides */
+.tiki-token::after {
+    content: '';
+    position: absolute;
+    inset: 4px 6px;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Tiki Face Parts — PREMIUM carved look */
 .t-brow {
-    display: flex; gap: 6px; justify-content: center;
-    height: 7px; width: 100%; align-items: center;
+    display: flex; gap: 8px; justify-content: center;
+    height: 10px; width: 100%; align-items: flex-end;
+    position: relative; z-index: 2;
 }
 .t-brow-l, .t-brow-r {
-    flex: 1; height: 5px; background: rgba(0,0,0,0.5);
-    border-radius: 3px 3px 0 0; max-width: 26px;
+    flex: 1; height: 7px; max-width: 30px;
+    background: rgba(0,0,0,0.55);
+    border-radius: 4px 4px 0 0;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.2), inset 0 -1px 2px rgba(255,255,255,0.1);
+    transform-origin: center bottom;
 }
+/* Angry brows for Volca */
+.tiki-volca .t-brow-l { transform: rotate(12deg) translateY(-1px); border-radius: 6px 2px 0 0; }
+.tiki-volca .t-brow-r { transform: rotate(-12deg) translateY(-1px); border-radius: 2px 6px 0 0; }
+/* Sleepy brows for Aqua */
+.tiki-aqua .t-brow-l { transform: rotate(-5deg); height: 5px; border-radius: 10px; }
+.tiki-aqua .t-brow-r { transform: rotate(5deg); height: 5px; border-radius: 10px; }
+/* Wide surprised brows for Void */
+.tiki-void .t-brow-l, .tiki-void .t-brow-r { height: 4px; border-radius: 10px; transform: translateY(-3px); }
+/* Thick brows for Terra */
+.tiki-terra .t-brow-l, .tiki-terra .t-brow-r { height: 9px; border-radius: 3px 3px 0 0; }
+/* Curved brows for Flora */
+.tiki-flora .t-brow-l { border-radius: 12px 4px 0 0; }
+.tiki-flora .t-brow-r { border-radius: 4px 12px 0 0; }
+/* Happy arched brows for Sol */
+.tiki-sol .t-brow-l { transform: rotate(-8deg); border-radius: 10px 4px 0 0; }
+.tiki-sol .t-brow-r { transform: rotate(8deg); border-radius: 4px 10px 0 0; }
+
 .t-eyes {
-    display: flex; justify-content: space-around;
-    width: 100%; padding: 0 14px;
+    display: flex; justify-content: center; gap: 14px;
+    width: 100%;
+    position: relative; z-index: 2;
 }
 .t-eye {
-    width: 15px; height: 15px;
-    background: rgba(255, 255, 255, 0.92);
+    width: 20px; height: 20px;
+    background: radial-gradient(circle at 40% 35%, #fff 0%, #f0f0e8 50%, #ddd8c8 100%);
     border-radius: 50%; position: relative;
-    box-shadow: 0 0 0 1.5px rgba(0,0,0,0.4), inset 0 0 0 3.5px rgba(0,0,0,0.75);
+    box-shadow:
+        0 0 0 2.5px rgba(0,0,0,0.5),
+        inset 0 2px 4px rgba(0,0,0,0.15),
+        0 2px 4px rgba(0,0,0,0.25);
+    transition: transform 0.15s ease;
 }
+/* Pupil */
 .t-eye::after {
     content: '';
-    position: absolute; top: 3px; left: 4px;
-    width: 5px; height: 5px; border-radius: 50%;
-    background: rgba(0,0,0,0.85);
+    position: absolute; top: 5px; left: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #333 0%, #000 70%);
+    box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.2);
+    transition: all 0.2s ease;
 }
+/* Pupil highlight / glint */
+.t-eye::before {
+    content: '';
+    position: absolute; top: 4px; left: 8px;
+    width: 3px; height: 3px; border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    z-index: 3;
+    pointer-events: none;
+}
+/* Eye blink animation */
+.t-eye.blink {
+    animation: eyeBlink 0.2s ease-in-out;
+}
+@keyframes eyeBlink {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.05); }
+}
+/* Unique eye shapes per tiki */
+.tiki-void .t-eye { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; } /* almond eyes */
+.tiki-aqua .t-eye { transform: scaleY(0.8); } /* sleepy */
+.tiki-coral .t-eye { width: 18px; height: 22px; border-radius: 50% 50% 45% 45%; } /* tall eyes */
+.tiki-lumina .t-eye { width: 22px; height: 22px; } /* big sparkly eyes */
+.tiki-lagoon .t-eye { border-radius: 40% 40% 50% 50%; } /* droopy eyes */
+
+/* Mouth — carved with teeth */
 .t-mouth {
-    width: 44%; height: 6px;
-    background: rgba(0, 0, 0, 0.55);
-    border-radius: 0 0 6px 6px;
+    width: 50%; height: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 3px 3px 10px 10px;
     margin: 0 auto;
-    box-shadow: inset 0 2px 3px rgba(0,0,0,0.4);
-    border-top: 1px solid rgba(0,0,0,0.2);
+    box-shadow:
+        inset 0 3px 4px rgba(0,0,0,0.5),
+        0 2px 3px rgba(0,0,0,0.2);
+    border-top: 2px solid rgba(0,0,0,0.3);
+    position: relative; z-index: 2;
+    overflow: hidden;
 }
+/* Teeth */
+.t-mouth::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 15%; right: 15%;
+    height: 4px;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.85) 0px,
+        rgba(255,255,255,0.85) 4px,
+        rgba(0,0,0,0.3) 4px,
+        rgba(0,0,0,0.3) 5px
+    );
+    border-radius: 0 0 2px 2px;
+}
+/* Tongue */
+.t-mouth::after {
+    content: '';
+    position: absolute;
+    bottom: 0px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 5px;
+    background: rgba(220, 60, 80, 0.7);
+    border-radius: 50% 50% 50% 50% / 20% 20% 80% 80%;
+}
+/* Unique mouths per tiki */
+.tiki-volca .t-mouth { width: 55%; height: 12px; border-radius: 2px 2px 8px 8px; } /* angry wide */
+.tiki-sol .t-mouth { height: 8px; border-radius: 4px 4px 12px 12px; width: 40%; } /* small happy */
+.tiki-sol .t-mouth::after { background: rgba(220, 120, 60, 0.6); }
+.tiki-void .t-mouth { width: 30%; height: 14px; border-radius: 50%; } /* O-shaped */
+.tiki-void .t-mouth::before { display: none; }
+.tiki-flora .t-mouth { width: 52%; height: 8px; border-radius: 6px; } /* grin */
+.tiki-lumina .t-mouth { width: 35%; height: 6px; border-radius: 10px; } /* small smile */
+.tiki-lumina .t-mouth::before { display: none; }
+.tiki-lumina .t-mouth::after { display: none; }
+.tiki-terra .t-mouth { width: 60%; height: 11px; } /* big grimace */
+.tiki-lagoon .t-mouth { width: 45%; height: 10px; border-radius: 10px 10px 6px 6px; } /* frown */
+
 .t-name {
-    font-size: 0.42rem; font-weight: 800;
-    letter-spacing: 1px; text-transform: uppercase;
-    opacity: 0.8; text-align: center; line-height: 1;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    font-size: 0.48rem; font-weight: 900;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    opacity: 0.85; text-align: center; line-height: 1;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+    position: relative; z-index: 2;
+    margin-top: 1px;
 }
 
-/* Highlight glow on top tokens */
+/* ===== RANK CROWN for #1 position ===== */
+.tiki-token.totem-top::after {
+    content: '👑';
+    position: absolute;
+    top: -2px; right: 4px;
+    font-size: 0.7rem;
+    z-index: 10;
+    animation: crownBounce 2s ease-in-out infinite;
+    border: none;
+    inset: auto;
+}
+@keyframes crownBounce {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-3px) rotate(5deg); }
+}
+
+/* Highlight glow on top tokens — dramatic aura */
 .tiki-token.highlight-top {
-    filter: brightness(1.22) drop-shadow(0 0 6px var(--primary));
+    filter: brightness(1.25) drop-shadow(0 0 8px var(--primary)) drop-shadow(0 0 20px rgba(240,192,64,0.3));
     animation: tokenGlow 1.6s ease-in-out infinite;
     z-index: 2;
 }
 @keyframes tokenGlow {
-    0%, 100% { filter: brightness(1.15) drop-shadow(0 0 6px rgba(240,192,64,0.5)); }
-    50%      { filter: brightness(1.35) drop-shadow(0 0 14px rgba(240,192,64,0.9)); }
+    0%, 100% { filter: brightness(1.2) drop-shadow(0 0 8px rgba(240,192,64,0.5)) drop-shadow(0 0 16px rgba(240,192,64,0.2)); }
+    50%      { filter: brightness(1.4) drop-shadow(0 0 14px rgba(240,192,64,0.9)) drop-shadow(0 0 30px rgba(240,192,64,0.4)); }
 }
 
 /* Selectable: tokens become clickable during Tiki Up / Topple */
 .tiki-token.selectable {
     cursor: pointer;
-    outline: 2px dashed rgba(240, 192, 64, 0.5);
+    outline: 2px dashed rgba(240, 192, 64, 0.6);
     outline-offset: -2px;
     animation: selectPulse 1s ease-in-out infinite;
 }
 .tiki-token.selectable:hover {
-    filter: brightness(1.35) drop-shadow(0 0 10px rgba(240,192,64,0.8));
-    transform: scale(1.04);
+    filter: brightness(1.4) drop-shadow(0 0 14px rgba(240,192,64,0.9));
+    transform: scale(1.08) translateX(4px);
     z-index: 5;
 }
 @keyframes selectPulse {
-    0%, 100% { outline-color: rgba(240,192,64,0.3); }
-    50%      { outline-color: rgba(240,192,64,0.7); }
+    0%, 100% { outline-color: rgba(240,192,64,0.3); box-shadow: inset 0 3px 6px rgba(255,255,255,0.2), inset 0 -4px 8px rgba(0,0,0,0.35), 0 0 0 0 rgba(240,192,64,0); }
+    50%      { outline-color: rgba(240,192,64,0.8); box-shadow: inset 0 3px 6px rgba(255,255,255,0.2), inset 0 -4px 8px rgba(0,0,0,0.35), 0 0 20px 2px rgba(240,192,64,0.15); }
 }
 
+/* Juicy move animations */
 .tiki-token.just-moved {
-    animation: tokenJump 0.45s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    animation: tokenJump 0.55s cubic-bezier(0.34,1.56,0.64,1) forwards;
 }
 @keyframes tokenJump {
-    0%   { transform: scaleY(1) translateY(0); }
-    40%  { transform: scaleY(0.88) translateY(-8px); }
-    70%  { transform: scaleY(1.04) translateY(0); }
-    100% { transform: scaleY(1) translateY(0); }
+    0%   { transform: scaleY(1) scaleX(1) translateY(0); }
+    20%  { transform: scaleY(0.85) scaleX(1.12) translateY(2px); } /* squash */
+    45%  { transform: scaleY(1.15) scaleX(0.92) translateY(-12px); } /* stretch up */
+    65%  { transform: scaleY(0.95) scaleX(1.04) translateY(0); } /* land squash */
+    80%  { transform: scaleY(1.03) scaleX(0.98) translateY(-3px); } /* tiny bounce */
+    100% { transform: scaleY(1) scaleX(1) translateY(0); }
 }
 
-/* Token color themes */
-.tiki-volca  { background: linear-gradient(160deg, #FF5A3A 0%, #CC2E20 100%); color: #fff; }
-.tiki-aqua   { background: linear-gradient(160deg, #3FB8D8 0%, #1A72A8 100%); color: #fff; }
-.tiki-flora  { background: linear-gradient(160deg, #38C86A 0%, #1E8045 100%); color: #fff; }
-.tiki-sol    { background: linear-gradient(160deg, #F5C842 0%, #D47B0A 100%); color: #1A0E00; }
-.tiki-void   { background: linear-gradient(160deg, #9E55EE 0%, #4D00CC 100%); color: #fff; }
-.tiki-coral  { background: linear-gradient(160deg, #FF9070 0%, #E0503A 100%); color: #fff; }
-.tiki-lagoon { background: linear-gradient(160deg, #20BCFF 0%, #0050CC 100%); color: #fff; }
-.tiki-terra  { background: linear-gradient(160deg, #D4A882 0%, #8C5E3A 100%); color: #fff; }
-.tiki-lumina { background: linear-gradient(160deg, #F0E8FF 0%, #B0A0D0 100%); color: #1A1430; }
+/* Toast elimination — fire burst */
+.tiki-token.toast-out {
+    animation: toastBurn 0.6s ease-in forwards;
+}
+@keyframes toastBurn {
+    0%   { transform: scale(1); filter: brightness(1); opacity: 1; }
+    30%  { transform: scale(1.15); filter: brightness(2) saturate(2); opacity: 1; }
+    60%  { transform: scale(0.8) rotate(8deg); filter: brightness(3) saturate(0); opacity: 0.6; }
+    100% { transform: scale(0) rotate(20deg); filter: brightness(5); opacity: 0; }
+}
 
-.tiki-lumina .t-brow-l, .tiki-lumina .t-brow-r, .tiki-lumina .t-mouth { background: rgba(0,0,0,0.3); }
-.tiki-sol .t-brow-l, .tiki-sol .t-brow-r, .tiki-sol .t-mouth { background: rgba(0,0,0,0.35); }
+/* Topple fall animation */
+.tiki-token.topple-fall {
+    animation: toppleFall 0.5s cubic-bezier(0.6, -0.28, 0.74, 0.05) forwards;
+}
+@keyframes toppleFall {
+    0%   { transform: translateY(0) rotate(0deg); }
+    40%  { transform: translateY(6px) rotate(8deg); }
+    100% { transform: translateY(20px) rotate(-3deg); opacity: 0.7; }
+}
+
+/* Token color themes — richer gradients with texture */
+.tiki-volca  { background: linear-gradient(160deg, #FF6B45 0%, #E83820 40%, #B52010 100%); color: #fff; }
+.tiki-aqua   { background: linear-gradient(160deg, #50CCE8 0%, #2895C8 40%, #1565A0 100%); color: #fff; }
+.tiki-flora  { background: linear-gradient(160deg, #4EDA78 0%, #2AAE55 40%, #18803A 100%); color: #fff; }
+.tiki-sol    { background: linear-gradient(160deg, #FFD84A 0%, #F5B020 40%, #D48808 100%); color: #1A0E00; }
+.tiki-void   { background: linear-gradient(160deg, #B870FF 0%, #8840DD 40%, #5510BB 100%); color: #fff; }
+.tiki-coral  { background: linear-gradient(160deg, #FFA080 0%, #F06848 40%, #D04030 100%); color: #fff; }
+.tiki-lagoon { background: linear-gradient(160deg, #40CCFF 0%, #1888DD 40%, #0055BB 100%); color: #fff; }
+.tiki-terra  { background: linear-gradient(160deg, #E0BB98 0%, #C09060 40%, #8B6030 100%); color: #fff; }
+.tiki-lumina { background: linear-gradient(160deg, #F8F0FF 0%, #D8C8F0 40%, #B8A0D8 100%); color: #1A1430; }
+
+/* Light-colored tiki adjustments */
+.tiki-lumina .t-brow-l, .tiki-lumina .t-brow-r { background: rgba(0,0,0,0.25); }
+.tiki-sol .t-brow-l, .tiki-sol .t-brow-r { background: rgba(0,0,0,0.3); }
+.tiki-lumina .t-mouth { background: rgba(0,0,0,0.25); }
+.tiki-sol .t-mouth { background: rgba(0,0,0,0.3); }
+
+/* ===== Idle bounce for tiki tokens ===== */
+.tiki-token {
+    animation: idleBreathe 4s ease-in-out infinite;
+    animation-delay: calc(var(--idx, 0) * 0.2s);
+}
+@keyframes idleBreathe {
+    0%, 100% { transform: scaleY(1) scaleX(1); }
+    50% { transform: scaleY(1.012) scaleX(0.995); }
+}
 
 /* =========================================
    Actions Sidebar (Right)
    ========================================= */
 .hand-header { flex-shrink: 0; }
 .action-instruction {
-    font-size: 0.78rem; color: var(--text-secondary);
+    font-size: 0.78rem; color: var(--text-primary);
     line-height: 1.4; margin-top: 2px; min-height: 2.4em;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
 }
 .actions-container {
     display: flex; flex-direction: column; gap: 18px;
     flex: 1; overflow-y: auto;
 }
 .action-group { display: flex; flex-direction: column; gap: 8px; }
-.action-group-desc { font-size: 0.7rem; color: var(--text-muted); line-height: 1.4; }
+.action-group-desc { font-size: 0.7rem; color: rgba(200,220,180,0.7); line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
 .action-buttons { display: flex; flex-direction: column; gap: 8px; }
 
 .action-btn {
@@ -978,8 +1319,9 @@ h3 { font-size: 1rem; font-weight: 600; }
     padding: 13px 15px;
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-md);
-    background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+    background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
     color: var(--text-primary);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
     cursor: pointer; transition: all var(--transition);
     font-family: inherit; text-align: left;
     position: relative; overflow: hidden;
@@ -997,8 +1339,8 @@ h3 { font-size: 1rem; font-weight: 600; }
 .action-btn:disabled { opacity: 0.28; pointer-events: none; transform: none; }
 .action-icon { font-size: 1.5rem; flex-shrink: 0; position: relative; z-index: 1; }
 .action-text { display: flex; flex-direction: column; gap: 2px; position: relative; z-index: 1; }
-.action-title { font-weight: 800; font-size: 0.9rem; line-height: 1; }
-.action-sub { font-size: 0.65rem; color: var(--text-secondary); line-height: 1; }
+.action-title { font-weight: 800; font-size: 0.9rem; line-height: 1; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+.action-sub { font-size: 0.65rem; color: rgba(200,220,180,0.85); line-height: 1; }
 
 /* Topple button accent */
 .topple-btn.selected { border-color: var(--warn); background: rgba(255, 165, 0, 0.12); }
@@ -1146,6 +1488,139 @@ h3 { font-size: 1rem; font-weight: 600; }
 .score-row.winner .score-row-pts { color: var(--gold); }
 
 /* =========================================
+   Turn Notification — Side Panel
+   ========================================= */
+.turn-notif {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 900;
+    width: 320px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: rgba(10, 22, 10, 0.92);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(240, 192, 64, 0.25);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(240, 192, 64, 0.08);
+    animation: notifSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.turn-notif.hidden {
+    display: none !important;
+}
+.turn-notif.dismissing {
+    animation: notifSlideOut 0.35s ease forwards;
+}
+
+@keyframes notifSlideIn {
+    from { opacity: 0; transform: translateX(60px) scale(0.92); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes notifSlideOut {
+    from { opacity: 1; transform: translateX(0) scale(1); }
+    to   { opacity: 0; transform: translateX(80px) scale(0.9); }
+}
+
+.turn-notif-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 14px 14px 16px;
+}
+.turn-notif-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+    animation: notifIconPulse 2s ease-in-out infinite;
+}
+@keyframes notifIconPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12) rotate(4deg); }
+}
+
+.turn-notif-content {
+    flex: 1;
+    min-width: 0;
+}
+.turn-notif-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1.1;
+    margin-bottom: 3px;
+}
+.turn-notif-msg {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    line-height: 1.3;
+}
+
+.turn-notif-skip {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+.turn-notif-skip:hover {
+    background: rgba(255, 51, 102, 0.2);
+    border-color: rgba(255, 51, 102, 0.4);
+    color: var(--danger);
+    transform: scale(1.1);
+}
+
+.turn-notif-timeline {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.06);
+}
+.turn-notif-progress {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+    border-radius: 0 0 3px 3px;
+    transform-origin: left center;
+    transition: none;
+}
+.turn-notif-progress.animating {
+    animation: progressShrink 5s linear forwards;
+}
+@keyframes progressShrink {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+/* Secret tokens blur during turn transition */
+.secret-card.blurred {
+    filter: blur(12px) brightness(0.5);
+    pointer-events: none;
+    transition: filter 0.3s ease;
+    user-select: none;
+}
+.secret-card.blurred::after {
+    content: '👀 Hidden';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* =========================================
    Toasts
    ========================================= */
 .toast-msg {
@@ -1175,11 +1650,17 @@ h3 { font-size: 1rem; font-weight: 600; }
     .stone-tiki-img { width: 200px; }
     .torch-img { height: 200px; }
     .home-buttons { bottom: 20vh; }
+    .tiki-token { width: 110px; height: 70px; }
+    .rank-label { height: 70px; }
 }
 @media (max-width: 700px) {
     .action-sub { display: none; }
     .log-section { display: none; }
-    .tiki-token { width: 80px; height: 50px; }
+    .tiki-token { width: 90px; height: 58px; }
+    .rank-label { height: 58px; }
+    .t-eye { width: 15px; height: 15px; }
+    .t-eye::after { width: 5px; height: 5px; top: 4px; left: 4px; }
+    .t-eye::before { width: 2px; height: 2px; top: 3px; left: 6px; }
     .totem-img { height: 35vh; }
     .torch { display: none; }
     .parrot-img { width: 80px; }
